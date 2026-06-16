@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veredas del barrio — Municipio CH · Qué hacer cuando están rotas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F3F0E9;
+    --tile:#E8E4D9;
+    --tile-2:#EEEBE2;
+    --grout:#CFC8B7;
+    --grout-soft:#DED8C9;
+    --ink:#231F18;
+    --ink-soft:#5C5648;
+    --amber:#DC8F16;
+    --amber-deep:#92590A;
+    --amber-tint:#F8E9C7;
+    --civic:#1C5E54;
+    --civic-deep:#0F3A33;
+    --civic-tint:#D6E6E1;
+    --focus:#1450C8;
+    --maxw:1080px;
+    --step:0; /* font-size control: 0,1,2 */
+    --scale:1;
+  }
+  html[data-step="1"]{ --scale:1.12; }
+  html[data-step="2"]{ --scale:1.26; }
+
+  *{box-sizing:border-box;}
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Atkinson Hyperlegible",system-ui,sans-serif;
+    font-size:calc(1.18rem * var(--scale));
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{ font-family:"Bricolage Grotesque",system-ui,sans-serif; line-height:1.05; margin:0; letter-spacing:-0.01em; }
+  p{ margin:0 0 1rem; }
+  p:last-child{ margin-bottom:0; }
+  a{ color:var(--civic-deep); }
+
+  /* baldosa grout texture, used subtly on bands */
+  .baldosa{
+    background-image:
+      linear-gradient(var(--grout-soft) 2px, transparent 2px),
+      linear-gradient(90deg, var(--grout-soft) 2px, transparent 2px);
+    background-size: 64px 64px, 64px 64px;
+    background-position:center;
+  }
+
+  .wrap{ max-width:var(--maxw); margin:0 auto; padding:0 clamp(1.1rem,4vw,2.4rem); }
+
+  /* ---------- size control bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:40;
+    background:var(--ink); color:var(--paper);
+    border-bottom:3px solid var(--amber);
+  }
+  .topbar .row{
+    max-width:var(--maxw); margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between; gap:1rem;
+    padding:.55rem clamp(1.1rem,4vw,2.4rem);
+    flex-wrap:wrap;
+  }
+  .topbar b{ font-family:"Bricolage Grotesque",sans-serif; font-weight:700; font-size:1rem; letter-spacing:.01em;}
+  .sizer{ display:flex; align-items:center; gap:.5rem; }
+  .sizer span{ font-size:.95rem; opacity:.85; }
+  .sizer button{
+    font-family:"Bricolage Grotesque",sans-serif; font-weight:700;
+    background:transparent; color:var(--paper);
+    border:2px solid rgba(243,240,233,.5); border-radius:10px;
+    cursor:pointer; line-height:1; padding:.4rem .7rem;
+  }
+  .sizer button:hover{ background:rgba(243,240,233,.14); }
+  .sizer button.s{ font-size:.95rem;} .sizer button.m{ font-size:1.15rem;} .sizer button.l{ font-size:1.4rem;}
+  .sizer button[aria-pressed="true"]{ background:var(--amber); color:var(--ink); border-color:var(--amber); }
+
+  /* ---------- hero ---------- */
+  .hero{ position:relative; overflow:hidden; border-bottom:2px solid var(--grout); }
+  .hero .baldosa-band{
+    position:absolute; inset:auto 0 0 0; height:46%;
+    opacity:.5;
+    -webkit-mask-image:linear-gradient(transparent, #000 60%);
+            mask-image:linear-gradient(transparent, #000 60%);
+  }
+  .hero .wrap{ position:relative; padding-top:clamp(2.6rem,7vw,4.6rem); padding-bottom:clamp(2.6rem,7vw,4.4rem); }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:.55rem;
+    background:var(--ink); color:var(--paper);
+    font-family:"Bricolage Grotesque",sans-serif; font-weight:700;
+    font-size:calc(.82rem * var(--scale)); letter-spacing:.04em; text-transform:uppercase;
+    padding:.5rem .85rem; border-radius:999px;
+  }
+  .eyebrow .dot{ width:.6rem; height:.6rem; background:var(--amber); border-radius:2px; }
+  h1{
+    font-size:clamp(2.5rem, 6.4vw, 4.4rem); font-weight:800;
+    margin:1.1rem 0 0; max-width:16ch;
+  }
+  h1 .hl{ color:var(--amber-deep); }
+  .lede{
+    font-size:calc(1.32rem * var(--scale)); max-width:40ch; margin-top:1.3rem; color:var(--ink-soft);
+  }
+  .hero-foot{
+    margin-top:1.7rem; display:flex; flex-wrap:wrap; gap:.7rem 1.1rem; align-items:center;
+    font-size:calc(1rem * var(--scale));
+  }
+  .pill{
+    background:var(--tile-2); border:2px solid var(--grout); border-radius:12px;
+    padding:.55rem .9rem; display:inline-flex; gap:.5rem; align-items:center;
+  }
+  .pill svg{ width:1.4em; height:1.4em; flex:none; }
+
+  /* ---------- generic section ---------- */
+  section{ padding:clamp(2.8rem,7vw,4.6rem) 0; }
+  .band-tint{ background:var(--tile-2); border-top:2px solid var(--grout); border-bottom:2px solid var(--grout); }
+  .kicker{
+    font-family:"Bricolage Grotesque",sans-serif; font-weight:700;
+    color:var(--amber-deep); text-transform:uppercase; letter-spacing:.05em;
+    font-size:calc(.92rem * var(--scale)); margin-bottom:.6rem;
+  }
+  h2{ font-size:clamp(1.9rem,4.6vw,3rem); font-weight:700; max-width:20ch; }
+  .section-intro{ font-size:calc(1.18rem * var(--scale)); color:var(--ink-soft); max-width:52ch; margin-top:1rem; }
+
+  /* ---------- cards grid ---------- */
+  .grid{ display:grid; gap:1.1rem; margin-top:2.2rem; }
+  .grid.two{ grid-template-columns:repeat(2,1fr); }
+  .grid.three{ grid-template-columns:repeat(3,1fr); }
+  @media (max-width:840px){ .grid.two,.grid.three{ grid-template-columns:1fr; } }
+
+  .card{
+    background:var(--tile); border:2px solid var(--grout); border-radius:18px;
+    padding:clamp(1.3rem,3vw,1.8rem);
+    display:flex; flex-direction:column; gap:.75rem;
+  }
+  .card .ico{
+    width:3.1rem; height:3.1rem; border-radius:12px;
+    background:var(--paper); border:2px solid var(--grout);
+    display:flex; align-items:center; justify-content:center; color:var(--amber-deep);
+  }
+  .card .ico svg{ width:1.8rem; height:1.8rem; }
+  .card h3{ font-size:calc(1.4rem * var(--scale)); font-weight:700; }
+  .card p{ font-size:calc(1.08rem * var(--scale)); color:var(--ink-soft); }
+  .card .why{
+    margin-top:.2rem; font-size:calc(1rem * var(--scale)); color:var(--ink);
+    background:var(--amber-tint); border-left:5px solid var(--amber);
+    padding:.7rem .85rem; border-radius:0 10px 10px 0;
+  }
+  .card .why b{ color:var(--amber-deep); }
+
+  /* ---------- responsibility (signature) ---------- */
+  .resp{ display:grid; grid-template-columns:repeat(3,1fr); gap:1.1rem; margin-top:2.2rem; }
+  @media (max-width:900px){ .resp{ grid-template-columns:1fr; } }
+  .rcard{
+    border-radius:18px; padding:clamp(1.3rem,3vw,1.7rem);
+    border:2px solid var(--grout); background:var(--tile);
+    display:flex; flex-direction:column; gap:.6rem;
+  }
+  .rcard .tag{
+    align-self:flex-start; font-family:"Bricolage Grotesque",sans-serif; font-weight:700;
+    font-size:calc(.86rem * var(--scale)); text-transform:uppercase; letter-spacing:.03em;
+    padding:.35rem .7rem; border-radius:999px;
+  }
+  .rcard h3{ font-size:calc(1.45rem * var(--scale)); font-weight:700; }
+  .rcard p{ font-size:calc(1.08rem * var(--scale)); }
+  .rcard .pays{
+    margin-top:.4rem; font-family:"Bricolage Grotesque",sans-serif; font-weight:800;
+    font-size:calc(1.18rem * var(--scale)); display:flex; align-items:center; gap:.55rem;
+  }
+  .rcard .pays svg{ width:1.5em; height:1.5em; flex:none; }
+
+  .rcard.base{ background:var(--tile); }
+  .rcard.base .tag{ background:var(--ink); color:var(--paper); }
+  .rcard.base .pays{ color:var(--ink); }
+
+  .rcard.good{ background:var(--civic-tint); border-color:var(--civic); }
+  .rcard.good .tag{ background:var(--civic); color:#fff; }
+  .rcard.good .pays{ color:var(--civic-deep); }
+  .rcard.good p{ color:#244c45; }
+
+  .rcard.warn{ background:var(--amber-tint); border-color:var(--amber); }
+  .rcard.warn .tag{ background:var(--amber-deep); color:#fff; }
+  .rcard.warn .pays{ color:var(--amber-deep); }
+  .rcard.warn p{ color:#5c4413; }
+
+  .resp-note{
+    margin-top:1.4rem; font-size:calc(1.05rem * var(--scale)); color:var(--ink-soft);
+    max-width:62ch;
+  }
+
+  /* ---------- when to report (checklist) ---------- */
+  .check{ display:grid; grid-template-columns:repeat(2,1fr); gap:.8rem; margin-top:2.1rem; }
+  @media (max-width:760px){ .check{ grid-template-columns:1fr; } }
+  .check li{
+    list-style:none; display:flex; gap:.85rem; align-items:flex-start;
+    background:var(--tile); border:2px solid var(--grout); border-radius:14px;
+    padding:1rem 1.1rem; font-size:calc(1.1rem * var(--scale));
+  }
+  .check{ padding-left:0; margin-bottom:0; }
+  .check .mk{
+    width:1.9rem; height:1.9rem; flex:none; border-radius:7px;
+    background:var(--civic); color:#fff; display:flex; align-items:center; justify-content:center;
+  }
+  .check .mk svg{ width:1.15rem; height:1.15rem; }
+
+  /* ---------- steps ---------- */
+  .steps{ counter-reset:step; margin-top:2.2rem; display:flex; flex-direction:column; gap:1rem; }
+  .step{
+    display:grid; grid-template-columns:auto 1fr; gap:1.1rem; align-items:start;
+    background:var(--tile); border:2px solid var(--grout); border-radius:16px;
+    padding:clamp(1.1rem,3vw,1.5rem);
+  }
+  .step::before{
+    counter-increment:step; content:counter(step,decimal-leading-zero);
+    font-family:"Bricolage Grotesque",sans-serif; font-weight:800;
+    font-size:calc(1.7rem * var(--scale)); color:var(--paper);
+    background:var(--civic); border-radius:12px;
+    width:3rem; height:3rem; display:flex; align-items:center; justify-content:center;
+  }
+  .step h3{ font-size:calc(1.32rem * var(--scale)); font-weight:700; margin-bottom:.2rem; }
+  .step p{ font-size:calc(1.08rem * var(--scale)); color:var(--ink-soft); }
+
+  /* ---------- contact ---------- */
+  .contact-band{ background:var(--civic-deep); color:var(--paper); border:none; }
+  .contact-band .kicker{ color:var(--amber); }
+  .contact-band h2{ color:#fff; }
+  .contact-band .section-intro{ color:#cfe0db; }
+  .contacts{ display:grid; grid-template-columns:repeat(2,1fr); gap:1rem; margin-top:2rem; }
+  @media (max-width:760px){ .contacts{ grid-template-columns:1fr; } }
+  .ccard{
+    background:rgba(255,255,255,.06); border:2px solid rgba(255,255,255,.18);
+    border-radius:16px; padding:1.3rem 1.4rem; display:flex; gap:1rem; align-items:flex-start;
+  }
+  .ccard .ico{ color:var(--amber); flex:none; }
+  .ccard .ico svg{ width:2rem; height:2rem; }
+  .ccard h3{ font-size:calc(1.05rem * var(--scale)); color:#cfe0db; font-weight:700; text-transform:uppercase; letter-spacing:.03em; margin-bottom:.25rem; }
+  .ccard .big{ font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:calc(1.55rem * var(--scale)); color:#fff; }
+  .ccard p{ color:#cfe0db; font-size:calc(1rem * var(--scale)); margin:.2rem 0 0; }
+
+  /* ---------- footer ---------- */
+  footer{ background:var(--ink); color:#cdc7b9; padding:2.6rem 0; font-size:calc(.98rem * var(--scale)); }
+  footer .wrap{ display:flex; flex-direction:column; gap:.8rem; }
+  footer strong{ color:var(--paper); font-family:"Bricolage Grotesque",sans-serif; }
+  footer a{ color:var(--amber); }
+
+  :focus-visible{ outline:4px solid var(--focus); outline-offset:3px; border-radius:6px; }
+
+  @media (prefers-reduced-motion:no-preference){
+    .card,.rcard,.step,.check li{ transition:transform .18s ease, box-shadow .18s ease; }
+    .card:hover,.rcard:hover{ transform:translateY(-3px); box-shadow:0 10px 0 -4px rgba(35,31,24,.12); }
+  }
+</style>
+</head>
+<body>
+
+<!-- TEXT SIZE CONTROL -->
+<div class="topbar">
+  <div class="row">
+    <b>Guía vecinal de veredas · Municipio CH</b>
+    <div class="sizer" role="group" aria-label="Tamaño del texto">
+      <span>Tamaño del texto</span>
+      <button class="s" data-size="0" aria-pressed="true" aria-label="Texto normal">A</button>
+      <button class="m" data-size="1" aria-pressed="false" aria-label="Texto grande">A</button>
+      <button class="l" data-size="2" aria-pressed="false" aria-label="Texto muy grande">A</button>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="baldosa-band baldosa" aria-hidden="true"></div>
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span> La Blanqueada · Parque Batlle</span>
+    <h1>Las veredas del barrio: qué hacer cuando están <span class="hl">rotas</span>.</h1>
+    <p class="lede">Una vereda en mal estado no es solo un problema de estética. Para muchas personas mayores y para quienes usan silla de ruedas, una baldosa levantada puede ser una barrera real. Esta guía te explica cuándo reclamar, cómo hacerlo y —algo que casi nadie sabe— quién tiene que pagar el arreglo.</p>
+    <div class="hero-foot">
+      <span class="pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 1 7 7c0 4.5-7 13-7 13S5 13.5 5 9a7 7 0 0 1 7-7Z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        Avenida 8 de Octubre y alrededores
+      </span>
+      <span class="pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+        Reclamos a la Intendencia: línea 1950
+      </span>
+    </div>
+  </div>
+</header>
+
+<!-- PROBLEMS -->
+<section>
+  <div class="wrap">
+    <p class="kicker">Lo que vemos todos los días</p>
+    <h2>Qué le pasa a nuestras veredas</h2>
+    <p class="section-intro">En el recorrido por el barrio aparecen los mismos problemas una y otra vez. Reconocerlos es el primer paso para saber a quién corresponde resolverlos.</p>
+
+    <div class="grid three">
+      <article class="card">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 20l2-6 4 2 2-5 3 4 3-3"/><path d="M9 16l1.5-3"/></svg></span>
+        <h3>Baldosas rotas y desniveles</h3>
+        <p>Superficies levantadas, pozos y baldosas sueltas que obligan a esquivar y mirar siempre el piso.</p>
+        <p class="why"><b>Por qué importa:</b> son la principal causa de caídas en personas mayores.</p>
+      </article>
+
+      <article class="card">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V12"/><path d="M12 12c0-3 2-4 2-7a4 4 0 0 0-8 0c0 1 .5 2 1 3"/><path d="M12 12c0-3-2-4-2-7"/><path d="M5 22c2-3 3-4 7-5 4 1 5 2 7 5"/></svg></span>
+        <h3>Raíces de árboles</h3>
+        <p>Las raíces crecen por debajo y rompen las baldosas desde adentro, levantando tramos enteros.</p>
+        <p class="why"><b>Dato clave:</b> el árbol es público, así que el arreglo no corre por tu cuenta.</p>
+      </article>
+
+      <article class="card">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-7h5l3 7"/><path d="M10 10l-1-3H7"/></svg></span>
+        <h3>Motos y vehículos en la vereda</h3>
+        <p>Motos de reparto y autos que circulan o estacionan donde debería caminar la gente.</p>
+        <p class="why"><b>Por qué importa:</b> generan riesgo de choque y aceleran el deterioro.</p>
+      </article>
+
+      <article class="card">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V9l5-3 5 3v12"/><path d="M2 9l8-5 8 5"/><path d="M9 21v-4h2v4"/></svg></span>
+        <h3>Obras que tapan el paso</h3>
+        <p>Vallados y materiales que ocupan toda la vereda y no dejan un paso seguro para el peatón.</p>
+        <p class="why"><b>Por qué importa:</b> obligan a bajar a la calle, entre los autos.</p>
+      </article>
+
+      <article class="card">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="14" width="18" height="7" rx="1"/><path d="M6 14V9h12v5"/><path d="M9 9V5h6v4"/></svg></span>
+        <h3>Comercios sobre la vereda</h3>
+        <p>Cartelería, mercadería y mesas que avanzan sobre el espacio de circulación peatonal.</p>
+        <p class="why"><b>Por qué importa:</b> angostan el paso para sillas de ruedas y cochecitos.</p>
+      </article>
+
+      <article class="card">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M11 7v6h5l3 5"/><path d="M11 11a6 6 0 1 0 5 9"/></svg></span>
+        <h3>Falta de rampas</h3>
+        <p>Esquinas sin rebaje de cordón que dejan a quien usa silla de ruedas sin forma de cruzar.</p>
+        <p class="why"><b>Por qué importa:</b> sin rampa, una cuadra entera se vuelve intransitable.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- RESPONSIBILITY (signature) -->
+<section class="band-tint">
+  <div class="wrap">
+    <p class="kicker">Lo más importante de esta guía</p>
+    <h2>¿Quién tiene que arreglar la vereda?</h2>
+    <p class="section-intro">Mucha gente cree que siempre le toca pagar a quien vive enfrente. No es así. Antes de gastar de tu bolsillo, fijate en qué caso estás.</p>
+
+    <div class="resp">
+      <article class="rcard base">
+        <span class="tag">Regla general</span>
+        <h3>La vereda de tu casa</h3>
+        <p>Por la normativa municipal, el cuidado y la reparación de la vereda frente a tu propiedad le corresponden al <b>propietario</b> (no al inquilino). Es la regla de base… pero tiene excepciones importantes.</p>
+        <p class="pays">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/></svg>
+          Paga el dueño de la casa
+        </p>
+      </article>
+
+      <article class="rcard good">
+        <span class="tag">Excepción 1</span>
+        <h3>La rompió un árbol</h3>
+        <p>Si las raíces de un árbol de la vereda levantaron las baldosas, el árbol es público. Vos <b>no tenés que pagarlo</b>: hacés el reclamo y la Intendencia o el Municipio se encargan del corte de raíces y de reparar el tramo afectado.</p>
+        <p class="pays">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          Lo arregla la Intendencia
+        </p>
+      </article>
+
+      <article class="rcard warn">
+        <span class="tag">Excepción 2</span>
+        <h3>La rompió una empresa</h3>
+        <p>Si UTE, OSE, ANTEL, la empresa de gas u otro organismo rompió la vereda haciendo una obra (cambiar un caño, un cable, una conexión), el arreglo le corresponde a <b>esa empresa</b>, no a vos. Igual conviene denunciarlo a la Intendencia indicando quién hizo la obra.</p>
+        <p class="pays">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3l-2 6h5l-9 12 2-8H6l4-10Z"/></svg>
+          Paga la empresa que la rompió
+        </p>
+      </article>
+    </div>
+
+    <p class="resp-note">En resumen: antes de contratar a alguien por tu cuenta, identificá la causa de la rotura. Si fue un árbol o una obra de una empresa de servicios, el costo no es tuyo. Si tenés dudas sobre tu caso, podés consultarlo en el Municipio CH antes de hacer cualquier gasto.</p>
+  </div>
+</section>
+
+<!-- WHEN TO REPORT -->
+<section>
+  <div class="wrap">
+    <p class="kicker">No hace falta esperar</p>
+    <h2>¿Cuándo conviene hacer un reclamo?</h2>
+    <p class="section-intro">Cualquier vecino o vecina puede reclamar, aunque la rotura no sea frente a su casa. Estos son los casos más comunes en el barrio:</p>
+
+    <ul class="check two">
+      <li><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-11"/></svg></span> La vereda está levantada o rota por las <b>raíces de un árbol</b>.</li>
+      <li><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-11"/></svg></span> Quedó <b>una zanja o un pozo</b> después de una obra de UTE, OSE u otra empresa.</li>
+      <li><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-11"/></svg></span> Hay <b>baldosas sueltas o un desnivel peligroso</b> donde alguien puede caerse.</li>
+      <li><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-11"/></svg></span> Una <b>obra ocupa toda la vereda</b> y no deja paso seguro al peatón.</li>
+      <li><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-11"/></svg></span> Hay <b>ramas que tapan luminarias</b> o un árbol con riesgo de caída.</li>
+      <li><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-11"/></svg></span> Falta una <b>rampa en la esquina</b> y no se puede cruzar en silla de ruedas.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- HOW TO REPORT -->
+<section class="band-tint">
+  <div class="wrap">
+    <p class="kicker">Paso a paso</p>
+    <h2>Cómo hacer el reclamo</h2>
+    <p class="section-intro">El trámite es gratuito y lleva pocos minutos. Estos son los pasos para que tu reclamo quede registrado y puedas seguirlo.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div>
+          <h3>Anotá los datos del lugar</h3>
+          <p>La dirección lo más exacta posible (calle y número, o entre qué calles) y una descripción breve: “vereda levantada por raíces”, “pozo de una obra de OSE sin tapar”. Si podés, sacá una foto con el celular.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Elegí por dónde reclamar</h3>
+          <p>Por teléfono llamando a la <b>línea 1950</b> de la Intendencia; desde el celular con la <b>app “Intendencia de Montevideo”</b> (sección de reclamos / Sistema Único de Respuesta); por la web en <b>tramites.montevideo.gub.uy</b>; o en persona en el <b>Municipio CH</b> o el centro comunal de la zona.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Indicá la causa, si la sabés</h3>
+          <p>Es importante aclarar qué provocó la rotura. Si fue un árbol, pedí “corte de raíces y reparación de vereda”. Si fue una empresa, decí cuál (UTE, OSE, ANTEL, gas): eso ayuda a que el costo recaiga sobre quien corresponde.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Guardá el número de reclamo</h3>
+          <p>Al registrar el reclamo te dan un número. Anotalo: te sirve para hacer el seguimiento y para reclamar de nuevo si pasa el tiempo y no hay respuesta.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTS -->
+<section class="contact-band">
+  <div class="wrap">
+    <p class="kicker">A mano cuando lo necesites</p>
+    <h2>Dónde reclamar</h2>
+    <p class="section-intro">Guardá estos datos o compartilos con un vecino. Cualquiera de estas vías sirve para el mismo reclamo.</p>
+
+    <div class="contacts">
+      <div class="ccard">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 2 6a2 2 0 0 1 2-2Z"/></svg></span>
+        <div>
+          <h3>Por teléfono</h3>
+          <div class="big">1950</div>
+          <p>Línea de atención de la Intendencia de Montevideo.</p>
+        </div>
+      </div>
+      <div class="ccard">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>
+        <div>
+          <h3>Desde el celular</h3>
+          <div class="big">App de la Intendencia</div>
+          <p>“Intendencia de Montevideo” → reclamos / Sistema Único de Respuesta.</p>
+        </div>
+      </div>
+      <div class="ccard">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"/></svg></span>
+        <div>
+          <h3>Por internet</h3>
+          <div class="big">montevideo.gub.uy</div>
+          <p>Trámites y reclamos en tramites.montevideo.gub.uy</p>
+        </div>
+      </div>
+      <div class="ccard">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5"/><path d="M9 11h.01M15 11h.01"/></svg></span>
+        <div>
+          <h3>En persona</h3>
+          <div class="big">Municipio CH</div>
+          <p>Acercate al Municipio o al centro comunal de la zona.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <strong>Guía vecinal de veredas — Municipio CH (La Blanqueada y Parque Batlle)</strong>
+    <p>Material informativo elaborado en el marco de un trabajo del Seminario Teórico Metodológico B, Universidad Católica del Uruguay. El objetivo es que vecinas y vecinos conozcan sus derechos, sus obligaciones y cómo reclamar por el estado de las veredas.</p>
+    <p>La información sobre responsabilidades y reclamos se basa en la normativa de la <a href="https://montevideo.gub.uy">Intendencia de Montevideo</a>. Como los procedimientos y canales pueden cambiar, recomendamos confirmar cada caso en el Municipio CH o en montevideo.gub.uy antes de hacer un gasto.</p>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    var html = document.documentElement;
+    var btns = document.querySelectorAll('.sizer button');
+    btns.forEach(function(b){
+      b.addEventListener('click', function(){
+        var s = b.getAttribute('data-size');
+        if (s === '0') { html.removeAttribute('data-step'); }
+        else { html.setAttribute('data-step', s); }
+        btns.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  })();
+</script>
+</body>
+</html>
