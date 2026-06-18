@@ -212,7 +212,7 @@
   .rcard.good{ background:var(--civic-tint); border-color:var(--lime-deep); }
   .rcard.good .tag{ background:var(--civic); color:#fff; }
   .rcard.good .pays{ color:var(--civic-deep); }
-  .rcard.good p{ color:#39571A; }
+  .rcard.good p{ color:var(--civic-deep); }
 
   .rcard.warn{ background:var(--amber-tint); border-color:var(--amber); }
   .rcard.warn .tag{ background:var(--amber-deep); color:#fff; }
@@ -279,6 +279,64 @@
   footer strong{ color:var(--paper); font-family:"Bricolage Grotesque",sans-serif; }
   footer a{ color:var(--lime); }
 
+  /* ---------- listen / text-to-speech ---------- */
+  .listen-btn{
+    display:none; /* shown only when the browser supports speech */
+    align-items:center; gap:.6rem; cursor:pointer;
+    margin:1.6rem 0 0;
+    font-family:"Bricolage Grotesque",sans-serif; font-weight:700;
+    font-size:calc(1.02rem * var(--scale)); line-height:1.1;
+    color:#fff; background:var(--civic-deep);
+    border:2px solid var(--civic-deep); border-radius:999px;
+    padding:.7rem 1.15rem;
+  }
+  body.tts-ready .listen-btn{ display:inline-flex; }
+  .listen-btn:hover{ background:var(--civic); border-color:var(--civic); }
+  .listen-btn svg{ width:1.45em; height:1.45em; flex:none; }
+  .listen-btn .ico-stop{ display:none; }
+  .listen-btn.speaking{ background:var(--amber-deep); border-color:var(--amber-deep); }
+  .listen-btn.speaking .ico-play{ display:none; }
+  .listen-btn.speaking .ico-stop{ display:inline-block; }
+  /* variant on the dark contact band */
+  .contact-band .listen-btn{ background:var(--lime); border-color:var(--lime); color:var(--ink); }
+  .contact-band .listen-btn:hover{ background:var(--lime-deep); border-color:var(--lime-deep); }
+  .contact-band .listen-btn.speaking{ background:var(--amber); border-color:var(--amber); color:var(--ink); }
+
+  /* the section currently being read aloud */
+  .read-block{ position:relative; }
+  .read-block.is-reading::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:7px;
+    background:var(--lime); border-radius:0 4px 4px 0;
+  }
+
+  /* floating playback controls */
+  .tts-bar{
+    position:fixed; left:50%; transform:translateX(-50%);
+    bottom:clamp(.8rem,3vw,1.5rem); z-index:80;
+    display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; justify-content:center;
+    max-width:calc(100vw - 1.6rem);
+    background:var(--ink); color:var(--paper);
+    border:2px solid var(--lime); border-radius:14px;
+    padding:.6rem .8rem; box-shadow:0 10px 30px rgba(35,31,24,.28);
+  }
+  .tts-bar[hidden]{ display:none; }
+  .tts-bar .tts-now{
+    font-family:"Atkinson Hyperlegible",sans-serif; font-size:calc(.98rem * var(--scale));
+    max-width:42ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .tts-bar .tts-now b{ color:var(--lime); font-weight:700; }
+  .tts-bar button{
+    font-family:"Bricolage Grotesque",sans-serif; font-weight:700;
+    font-size:calc(.98rem * var(--scale)); line-height:1; cursor:pointer;
+    border-radius:10px; padding:.55rem .9rem; border:2px solid transparent;
+  }
+  .tts-bar .tts-pause{ background:var(--paper); color:var(--ink); }
+  .tts-bar .tts-stop{ background:var(--amber); color:var(--ink); }
+  .tts-bar button:hover{ filter:brightness(1.06); }
+  @media (max-width:520px){
+    .tts-bar .tts-now{ max-width:100%; flex-basis:100%; text-align:center; white-space:normal; }
+  }
+
   :focus-visible{ outline:4px solid var(--focus); outline-offset:3px; border-radius:6px; }
 
   @media (prefers-reduced-motion:no-preference){
@@ -325,12 +383,17 @@
 </div>
 
 <!-- HERO -->
-<header class="hero">
+<header class="hero read-block">
   <div class="baldosa-band baldosa" aria-hidden="true"></div>
   <div class="wrap">
     <span class="eyebrow"><span class="dot"></span> La Blanqueada · Parque Batlle</span>
     <h1>Las veredas del barrio: qué hacer cuando están <span class="hl">rotas</span>.</h1>
     <p class="lede">Una vereda en mal estado no es solo un problema de estética. Para muchas personas mayores y para quienes usan silla de ruedas, una baldosa levantada puede ser una barrera real. Esta guía te explica cuándo reclamar, cómo hacerlo y —algo que casi nadie sabe— quién tiene que pagar el arreglo.</p>
+    <button class="listen-btn" type="button" aria-label="Escuchar esta sección en voz alta">
+      <svg class="ico-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      <svg class="ico-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      <span class="listen-label">Escuchar esta sección</span>
+    </button>
     <div class="hero-foot">
       <span class="pill">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 1 7 7c0 4.5-7 13-7 13S5 13.5 5 9a7 7 0 0 1 7-7Z"/><circle cx="12" cy="9" r="2.5"/></svg>
@@ -345,11 +408,17 @@
 </header>
 
 <!-- PROBLEMS -->
-<section>
+<section class="read-block">
   <div class="wrap">
     <p class="kicker">Lo que vemos todos los días</p>
     <h2>Qué le pasa a nuestras veredas</h2>
     <p class="section-intro">En el recorrido por el barrio aparecen los mismos problemas una y otra vez. Reconocerlos es el primer paso para saber a quién corresponde resolverlos.</p>
+
+    <button class="listen-btn" type="button" aria-label="Escuchar esta sección en voz alta">
+      <svg class="ico-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      <svg class="ico-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      <span class="listen-label">Escuchar esta sección</span>
+    </button>
 
     <div class="grid three">
       <article class="card">
@@ -398,11 +467,17 @@
 </section>
 
 <!-- RESPONSIBILITY (signature) -->
-<section class="band-tint" id="responsabilidad">
+<section class="band-tint read-block" id="responsabilidad">
   <div class="wrap">
     <p class="kicker">Lo más importante de esta guía</p>
     <h2>¿Quién tiene que arreglar la vereda?</h2>
     <p class="section-intro">Mucha gente cree que siempre le toca pagar a quien vive enfrente. No es así. Antes de gastar de tu bolsillo, fijate en qué caso estás.</p>
+
+    <button class="listen-btn" type="button" aria-label="Escuchar esta sección en voz alta">
+      <svg class="ico-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      <svg class="ico-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      <span class="listen-label">Escuchar esta sección</span>
+    </button>
 
     <div class="resp">
       <article class="rcard base">
@@ -441,11 +516,17 @@
 </section>
 
 <!-- WHEN TO REPORT -->
-<section id="cuando">
+<section class="read-block" id="cuando">
   <div class="wrap">
     <p class="kicker">No hace falta esperar</p>
     <h2>¿Cuándo conviene hacer un reclamo?</h2>
     <p class="section-intro">Cualquier vecino o vecina puede reclamar, aunque la rotura no sea frente a su casa. Estos son los casos más comunes en el barrio:</p>
+
+    <button class="listen-btn" type="button" aria-label="Escuchar esta sección en voz alta">
+      <svg class="ico-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      <svg class="ico-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      <span class="listen-label">Escuchar esta sección</span>
+    </button>
 
     <ul class="check two">
       <li><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-11"/></svg></span> La vereda está levantada o rota por las <b>raíces de un árbol</b>.</li>
@@ -459,11 +540,17 @@
 </section>
 
 <!-- HOW TO REPORT -->
-<section class="band-tint" id="como">
+<section class="band-tint read-block" id="como">
   <div class="wrap">
     <p class="kicker">Paso a paso</p>
     <h2>Cómo hacer el reclamo</h2>
     <p class="section-intro">El trámite es gratuito y lleva pocos minutos. Estos son los pasos para que tu reclamo quede registrado y puedas seguirlo.</p>
+
+    <button class="listen-btn" type="button" aria-label="Escuchar esta sección en voz alta">
+      <svg class="ico-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      <svg class="ico-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      <span class="listen-label">Escuchar esta sección</span>
+    </button>
 
     <div class="steps">
       <div class="step">
@@ -495,11 +582,17 @@
 </section>
 
 <!-- CONTACTS -->
-<section class="contact-band" id="contacto">
+<section class="contact-band read-block" id="contacto">
   <div class="wrap">
     <p class="kicker">A mano cuando lo necesites</p>
     <h2>Dónde llamar</h2>
     <p class="section-intro">Guardá estos datos o compartilos con un vecino. Cualquiera de estas vías sirve para el mismo reclamo.</p>
+
+    <button class="listen-btn" type="button" aria-label="Escuchar esta sección en voz alta">
+      <svg class="ico-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      <svg class="ico-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      <span class="listen-label">Escuchar esta sección</span>
+    </button>
 
     <div class="contacts">
       <div class="ccard">
@@ -546,6 +639,13 @@
   </div>
 </footer>
 
+<!-- Floating audio controls (shown while a section is being read aloud) -->
+<div class="tts-bar" id="ttsBar" hidden role="region" aria-label="Controles de lectura en voz alta">
+  <span class="tts-now" id="ttsNow">Leyendo…</span>
+  <button type="button" class="tts-pause" id="ttsPause">Pausar</button>
+  <button type="button" class="tts-stop" id="ttsStop">Detener</button>
+</div>
+
 <script>
   (function(){
     var html = document.documentElement;
@@ -589,6 +689,142 @@
         });
       }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
       targets.forEach(function(t){ if (t) obs.observe(t); });
+    }
+
+    /* ---------- Lectura en voz alta (Web Speech API del navegador) ---------- */
+    if ('speechSynthesis' in window){
+      var synth = window.speechSynthesis;
+      document.body.classList.add('tts-ready');
+
+      var voice = null;
+      function pickVoice(){
+        var vs = synth.getVoices() || [];
+        var order = ['es-uy','es-419','es-ar','es-mx','es-us','es-es','es-cl','es-co'];
+        for (var i=0;i<order.length;i++){
+          for (var j=0;j<vs.length;j++){
+            if (vs[j].lang && vs[j].lang.toLowerCase() === order[i]){ voice = vs[j]; return; }
+          }
+        }
+        for (var k=0;k<vs.length;k++){
+          if (vs[k].lang && vs[k].lang.toLowerCase().indexOf('es') === 0){ voice = vs[k]; return; }
+        }
+      }
+      pickVoice();
+      if (typeof synth.onvoiceschanged !== 'undefined'){ synth.onvoiceschanged = pickVoice; }
+
+      var bar = document.getElementById('ttsBar');
+      var nowEl = document.getElementById('ttsNow');
+      var pauseBtn = document.getElementById('ttsPause');
+      var stopBtn = document.getElementById('ttsStop');
+
+      var token = 0;
+      var activeBtn = null;
+      var activeBlock = null;
+
+      function setBtnState(btn, on){
+        if (!btn) return;
+        btn.classList.toggle('speaking', on);
+        var label = btn.querySelector('.listen-label');
+        if (label){ label.textContent = on ? 'Detener lectura' : 'Escuchar esta sección'; }
+      }
+
+      function blockTitle(block){
+        var h = block.querySelector('h1,h2');
+        return h ? h.textContent.replace(/\s+/g,' ').trim() : 'esta sección';
+      }
+
+      function getReadableText(block){
+        var clone = block.cloneNode(true);
+        var drop = clone.querySelectorAll('.listen-btn,[aria-hidden="true"]');
+        for (var d=0; d<drop.length; d++){ if (drop[d].parentNode){ drop[d].parentNode.removeChild(drop[d]); } }
+        var nodes = clone.querySelectorAll('h1,h2,h3,p,li,.big,.tag,.eyebrow,.pill');
+        var pieces = [];
+        for (var n=0; n<nodes.length; n++){
+          var t = nodes[n].textContent.replace(/\s+/g,' ').trim();
+          if (t){ pieces.push(/[.!?:]$/.test(t) ? t : t + '.'); }
+        }
+        if (!pieces.length){
+          var all = clone.textContent.replace(/\s+/g,' ').trim();
+          if (all){ pieces.push(all); }
+        }
+        return pieces.join(' ');
+      }
+
+      function chunkText(text){
+        var sentences = text.match(/[^.!?]+[.!?]+|\S[^.!?]*$/g) || [text];
+        var out = [];
+        for (var i=0; i<sentences.length; i++){
+          var s = sentences[i].trim();
+          if (!s) continue;
+          if (s.length <= 180){ out.push(s); continue; }
+          var words = s.split(/\s+/), buf = '';
+          for (var w=0; w<words.length; w++){
+            if (buf && (buf.length + 1 + words[w].length) > 180){ out.push(buf); buf = words[w]; }
+            else { buf = buf ? buf + ' ' + words[w] : words[w]; }
+          }
+          if (buf){ out.push(buf); }
+        }
+        return out;
+      }
+
+      function stopReading(){
+        token++;
+        try { synth.cancel(); } catch(e){}
+        setBtnState(activeBtn, false);
+        if (activeBlock){ activeBlock.classList.remove('is-reading'); }
+        activeBtn = null; activeBlock = null;
+        if (bar){ bar.hidden = true; }
+        if (pauseBtn){ pauseBtn.textContent = 'Pausar'; }
+      }
+
+      function startReading(btn, block){
+        stopReading();
+        var text = getReadableText(block);
+        if (!text){ return; }
+        var chunks = chunkText(text);
+        var myToken = ++token;
+        activeBtn = btn; activeBlock = block;
+        setBtnState(btn, true);
+        block.classList.add('is-reading');
+        if (nowEl){ nowEl.innerHTML = 'Leyendo: <b></b>'; nowEl.querySelector('b').textContent = blockTitle(block); }
+        if (bar){ bar.hidden = false; }
+        if (pauseBtn){ pauseBtn.textContent = 'Pausar'; }
+
+        var i = 0;
+        function speakNext(){
+          if (myToken !== token){ return; }
+          if (i >= chunks.length){ stopReading(); return; }
+          var u = new SpeechSynthesisUtterance(chunks[i]);
+          if (voice){ u.voice = voice; u.lang = voice.lang; } else { u.lang = 'es-ES'; }
+          u.rate = 0.93; u.pitch = 1;
+          u.onend = function(){ if (myToken === token){ i++; speakNext(); } };
+          u.onerror = function(){ if (myToken === token){ i++; speakNext(); } };
+          try { synth.speak(u); } catch(e){}
+        }
+        speakNext();
+      }
+
+      var listenBtns = document.querySelectorAll('.listen-btn');
+      for (var b=0; b<listenBtns.length; b++){
+        (function(btn){
+          var block = btn.closest ? btn.closest('.read-block') : null;
+          btn.addEventListener('click', function(){
+            if (activeBtn === btn){ stopReading(); }
+            else if (block){ startReading(btn, block); }
+          });
+        })(listenBtns[b]);
+      }
+
+      if (pauseBtn){
+        pauseBtn.addEventListener('click', function(){
+          if (!activeBtn){ return; }
+          if (synth.paused){ synth.resume(); pauseBtn.textContent = 'Pausar'; }
+          else { synth.pause(); pauseBtn.textContent = 'Reanudar'; }
+        });
+      }
+      if (stopBtn){ stopBtn.addEventListener('click', stopReading); }
+
+      window.addEventListener('beforeunload', function(){ try { synth.cancel(); } catch(e){} });
     }
   })();
 </script>
